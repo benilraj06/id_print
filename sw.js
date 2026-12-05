@@ -1,5 +1,5 @@
 // Offline support: network-first so updates show up immediately, cache as offline fallback.
-const CACHE = 'id-print-v4';
+const CACHE = 'id-print-v5';
 const ASSETS = [
   './',
   'index.html',

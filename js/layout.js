@@ -45,7 +45,7 @@ export function layoutPages(items, s) {
     for (const f of u.faces) {
       page.placements.push({
         x: nx + f.dx, y: ny + f.dy, w: u.item.w, h: u.item.h,
-        radius: u.item.radius, face: f.face, item: u.item,
+        radius: u.item.radius, inset: u.item.inset || 0, face: f.face, item: u.item,
       });
     }
     x = nx + u.W + s.gap;

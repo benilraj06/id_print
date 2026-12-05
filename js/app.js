@@ -42,6 +42,8 @@ function newItem(presetId = 'aadhaar') {
     pair: 'h',
     hasBack: p.back,
     fill: !!p.photo,
+    border: 0, // white border in mm (0 = none)
+    borderMode: 'outside', // 'outside': photo keeps its size; 'inside': border is within the size
     front: null,
     back: null,
   };
@@ -274,6 +276,12 @@ function renderItems() {
             <option value="v" ${item.pair === 'v' ? 'selected' : ''}>below front</option>
           </select></label>` : ''}
         <label class="check"><input type="checkbox" data-f="fill" ${item.fill ? 'checked' : ''} /> Fill page (repeat in grid)</label>
+        <label class="check"><input type="checkbox" data-f="hasBorder" ${item.border > 0 ? 'checked' : ''} /> White border</label>
+        ${item.border > 0 ? `<label>Border (mm)<input type="number" data-f="border" min="0.5" max="20" step="0.5" value="${item.border}" /></label>
+        <label class="wide">Border position<select data-f="borderMode">
+            <option value="outside" ${item.borderMode === 'outside' ? 'selected' : ''}>Outside – photo stays ${fmt(item.w, item.unit)} × ${fmt(item.h, item.unit)} ${item.unit}</option>
+            <option value="inside" ${item.borderMode === 'inside' ? 'selected' : ''}>Inside – total stays ${fmt(item.w, item.unit)} × ${fmt(item.h, item.unit)} ${item.unit}</option>
+          </select></label>` : ''}
         <label>${item.fill ? 'Pages to fill' : 'Copies'}<input type="number" data-f="copies" min="1" max="100" step="1" value="${item.copies}" /></label>
       </div>
       ${fillInfo(item, cur, alt)}`;
@@ -328,6 +336,9 @@ async function onItemChange(e) {
     case 'pair': item.pair = t.value; break;
     case 'copies': item.copies = Math.min(100, Math.max(1, parseInt(t.value, 10) || 1)); break;
     case 'fill': item.fill = t.checked; item.copies = 1; break;
+    case 'hasBorder': item.border = t.checked ? 2 : 0; break;
+    case 'border': item.border = Math.min(20, Math.max(0, parseFloat(t.value) || 0)); break;
+    case 'borderMode': item.borderMode = t.value; break;
   }
   if (resize) await reprocessItem(item);
   renderItems();
@@ -422,11 +433,18 @@ function setupDropAndPaste() {
 function currentLayout(orient = state.settings.orient) {
   const s = state.settings;
   const { w, h } = paperSize(orient);
-  const items = state.items.map((it) => ({
-    ...it,
-    radius: s.rounded ? it.radius : 0,
-    faces: it.hasBack ? [it.front, it.back] : [it.front],
-  }));
+  const items = state.items.map((it) => {
+    const b = Math.max(0, +it.border || 0);
+    const grow = it.borderMode === 'outside' ? 2 * b : 0;
+    return {
+      ...it,
+      w: it.w + grow, // cell size, including an outside border
+      h: it.h + grow,
+      inset: b,
+      radius: s.rounded ? it.radius : 0,
+      faces: it.hasBack ? [it.front, it.back] : [it.front],
+    };
+  });
   const res = layoutPages(items, { paperW: w, paperH: h, margin: +s.margin || 0, gap: +s.gap || 0, align: s.align });
   return { ...res, paper: { w, h } };
 }
@@ -449,6 +467,13 @@ function buildSheet(page, paper, { preview = false, sx = 1, sy = 1 } = {}) {
       const img = document.createElement('img');
       img.src = p.face.url;
       img.alt = '';
+      if (p.inset) {
+        box.classList.add('bordered');
+        Object.assign(img.style, {
+          left: `${p.inset * sx}mm`, top: `${p.inset * sy}mm`,
+          width: `${(p.w - 2 * p.inset) * sx}mm`, height: `${(p.h - 2 * p.inset) * sy}mm`,
+        });
+      }
       box.appendChild(img);
     } else if (preview) {
       box.classList.add('placeholder');
@@ -587,7 +612,22 @@ function renderPageCanvas(page, paper, dpi) {
       ctx.save();
       roundRectPath(ctx, x, y, w, h, r);
       ctx.clip();
-      ctx.drawImage(p.face.bitmap, x, y, w, h);
+      if (p.inset) {
+        // white frame, photo scaled to cover the inner area (centred)
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(x, y, w, h);
+        const bmp = p.face.bitmap;
+        const [ix, iy, iw, ih] = [x + p.inset * k, y + p.inset * k, w - 2 * p.inset * k, h - 2 * p.inset * k];
+        if (iw > 0 && ih > 0) {
+          const ab = iw / ih;
+          let sw = bmp.width;
+          let sh = bmp.height;
+          if (sw / sh > ab) sw = sh * ab; else sh = sw / ab;
+          ctx.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, ix, iy, iw, ih);
+        }
+      } else {
+        ctx.drawImage(p.face.bitmap, x, y, w, h);
+      }
       ctx.restore();
     }
     if (state.settings.cutlines) {

@@ -131,6 +131,9 @@ details.advanced summary { cursor: pointer; font-weight: 600; font-size: .9rem; 
 .sheet { position: relative; background: #fff; overflow: hidden; }
 .card { position: absolute; overflow: hidden; }
 .card img { width: 100%; height: 100%; display: block; object-fit: fill; }
+.card.bordered { background: #fff; }
+.card.bordered img { position: absolute; object-fit: cover; }
+.item-opts label.wide { width: 100%; }
 .card.placeholder {
   background: repeating-linear-gradient(45deg, #eef1f7, #eef1f7 2mm, #e3e8f1 2mm, #e3e8f1 4mm);
   color: #8792a8; font: 3mm system-ui, sans-serif; display: flex; align-items: center; justify-content: center;
