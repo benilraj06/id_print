@@ -1,9 +1,12 @@
 // Offline support: network-first so updates show up immediately, cache as offline fallback.
-const CACHE = 'id-print-v2';
+const CACHE = 'id-print-v3';
 const ASSETS = [
   './',
   'index.html',
+  'app.html',
   'css/styles.css',
+  'css/landing.css',
+  'js/landing.js',
   'js/app.js',
   'js/presets.js',
   'js/layout.js',
@@ -42,7 +45,7 @@ self.addEventListener('fetch', (e) => {
         return res;
       })
       .catch(() =>
-        caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))
+        caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match(req.mode === 'navigate' ? 'app.html' : 'index.html'))
       )
   );
 });

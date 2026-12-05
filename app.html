@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <title>ID Print – print ID cards at actual size</title>
+  <meta name="description" content="Print Aadhaar, PAN, Driving Licence, Voter ID and other ID cards at their real size on A4 or any paper. Works offline; your photos never leave your device." />
+  <meta name="theme-color" content="#1f4fd1" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style id="page-style"></style>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="./" title="About ID Print">
+        <img src="icons/icon.svg" alt="" width="32" height="32" />
+        <div>
+          <h1>ID Print</h1>
+          <p>Print ID cards at their real size</p>
+        </div>
+      </a>
+      <div class="top-actions">
+        <button id="install-btn" class="btn ghost" hidden>Install app</button>
+        <button id="help-btn" class="btn ghost" aria-label="Help">?</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls" aria-label="Settings">
+        <div class="section">
+          <div class="section-head">
+            <h2>1. Your IDs</h2>
+          </div>
+          <div id="items"></div>
+          <button id="add-item" class="btn wide">+ Add another ID</button>
+        </div>
+
+        <div class="section">
+          <h2>2. Paper &amp; layout</h2>
+          <div class="grid2">
+            <label>Paper
+              <select id="paper"></select>
+            </label>
+            <label>Orientation
+              <select id="orient">
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </label>
+          </div>
+          <div id="custom-paper" class="grid2" hidden>
+            <label>Paper width (mm)<input id="paper-w" type="number" min="20" max="1000" step="0.1" /></label>
+            <label>Paper height (mm)<input id="paper-h" type="number" min="20" max="1000" step="0.1" /></label>
+          </div>
+          <div class="grid2">
+            <label>Page margin (mm)<input id="margin" type="number" min="0" max="100" step="0.5" /></label>
+            <label>Gap between cards (mm)<input id="gap" type="number" min="0" max="100" step="0.5" /></label>
+          </div>
+          <label>Position on page
+            <select id="align">
+              <option value="top-left">Top-left (saves paper)</option>
+              <option value="top-center">Top-centre</option>
+              <option value="center">Centre of page</option>
+            </select>
+          </label>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="cutlines" /> Dashed cutting guides</label>
+            <label class="check"><input type="checkbox" id="rounded" /> Rounded card corners</label>
+          </div>
+          <details class="advanced">
+            <summary>Printer calibration &amp; export quality</summary>
+            <p class="hint">If your printer prints slightly bigger or smaller, print the test page, measure the 100&nbsp;mm lines with a ruler and enter what you measured. This only affects the <b>Print</b> button – PDF/PNG downloads are always exact.</p>
+            <div class="grid2">
+              <label>Horizontal scale (%)<input id="calib-x" type="number" min="80" max="120" step="0.1" /></label>
+              <label>Vertical scale (%)<input id="calib-y" type="number" min="80" max="120" step="0.1" /></label>
+            </div>
+            <div class="grid2">
+              <label>Measured horizontal line (mm)<input id="meas-x" type="number" min="50" max="150" step="0.5" placeholder="e.g. 98.5" /></label>
+              <label>Measured vertical line (mm)<input id="meas-y" type="number" min="50" max="150" step="0.5" placeholder="e.g. 101" /></label>
+            </div>
+            <div class="row">
+              <button id="calib-print" class="btn">Print test page</button>
+              <button id="calib-apply" class="btn">Apply measurements</button>
+              <button id="calib-reset" class="btn ghost">Reset to 100%</button>
+            </div>
+            <label>PDF / PNG resolution
+              <select id="dpi">
+                <option value="300">300 DPI (recommended)</option>
+                <option value="450">450 DPI</option>
+                <option value="600">600 DPI (large files)</option>
+              </select>
+            </label>
+          </details>
+        </div>
+      </section>
+
+      <section class="panel preview-panel" aria-label="Preview">
+        <div class="preview-head">
+          <h2>3. Preview</h2>
+          <span id="page-count" class="muted"></span>
+        </div>
+        <div id="warnings"></div>
+        <div id="preview" class="preview"></div>
+        <div class="actions">
+          <button id="print-btn" class="btn primary">🖨️ Print</button>
+          <button id="pdf-btn" class="btn">Download PDF</button>
+          <button id="png-btn" class="btn">Download PNG</button>
+          <button id="share-btn" class="btn" hidden>Share PDF</button>
+        </div>
+        <p class="tip">In the print dialog choose <b>Scale: 100% / Actual size</b> (not “Fit to page”) and <b>Margins: None</b> so the cards come out at their real size.</p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>🔒 Everything happens on your device. Images are never uploaded. · <a href="./#privacy">How we protect your privacy</a></span>
+    </footer>
+  </div>
+
+  <!-- Crop / perspective editor -->
+  <dialog id="cropper" class="cropper">
+    <div class="crop-wrap">
+      <header class="crop-head">
+        <h3 id="crop-title">Edit image</h3>
+        <p class="hint">Drag the 4 corners onto the corners of the card (orange edge = top). Drag inside to move. Adjust brightness, contrast and sharpness on the side.</p>
+      </header>
+      <div class="crop-body">
+        <div class="crop-stage"><canvas id="crop-canvas"></canvas></div>
+        <aside class="crop-side">
+          <div class="crop-preview-box">
+            <span class="muted">Result</span>
+            <canvas id="crop-preview"></canvas>
+          </div>
+          <div class="row">
+            <button id="crop-rot-l" class="btn" title="Rotate left">⟲ Rotate</button>
+            <button id="crop-rot-r" class="btn" title="Rotate right">⟳ Rotate</button>
+          </div>
+          <div class="row">
+            <button id="crop-fit" class="btn">Card-shaped box</button>
+            <button id="crop-whole" class="btn">Whole image</button>
+          </div>
+          <label class="check"><input type="checkbox" id="crop-rect" /> Keep rectangular (lock shape)</label>
+          <label><span class="lab">Brightness <output for="crop-brightness"></output></span><input id="crop-brightness" type="range" min="-60" max="60" value="0" /></label>
+          <label><span class="lab">Contrast <output for="crop-contrast"></output></span><input id="crop-contrast" type="range" min="-60" max="60" value="0" /></label>
+          <label><span class="lab">Sharpness <output for="crop-sharpness"></output></span><input id="crop-sharpness" type="range" min="0" max="100" value="0" /></label>
+          <label class="check"><input type="checkbox" id="crop-gray" /> Black &amp; white</label>
+          <button id="crop-reset-adj" class="btn ghost small">Reset adjustments</button>
+        </aside>
+      </div>
+      <footer class="crop-foot">
+        <button id="crop-cancel" class="btn ghost">Cancel</button>
+        <button id="crop-ok" class="btn primary">Done</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog id="help" class="help">
+    <h3>How to use</h3>
+    <ol>
+      <li>Pick the ID type (e.g. <b>PAN card</b>) or choose <b>Custom size</b> and type the dimensions.</li>
+      <li>Upload a photo or scan of the front (and back, if needed). Any resolution works – the image is resized to the card's real size.</li>
+      <li>Drag the corners onto the card's edges and adjust brightness, contrast and sharpness. Tap the image or “Edit” to change it later.</li>
+      <li>Choose the paper (A4 by default) and how many copies you want.</li>
+      <li>Press <b>Print</b>, and set scale to <b>100% / Actual size</b>. Or download a PDF to print elsewhere.</li>
+    </ol>
+    <p class="hint">Tip: you can also paste an image (Ctrl/⌘+V) or drag-and-drop files onto a card slot.</p>
+    <p class="hint">Card sizes follow ISO/IEC 7810 – Aadhaar PVC, PAN, smart-card DL, EPIC and RC are all ID-1 (85.6 × 54 mm).</p>
+    <div class="row end"><button class="btn primary" id="help-close">Got it</button></div>
+  </dialog>
+
+  <div id="print-root" aria-hidden="true"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

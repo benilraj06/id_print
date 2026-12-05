@@ -3,176 +3,210 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>ID Print – print ID cards at actual size</title>
-  <meta name="description" content="Print Aadhaar, PAN, Driving Licence, Voter ID and other ID cards at their real size on A4 or any paper. Works offline; your photos never leave your device." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <title>ID Print – print Aadhaar, PAN &amp; other ID cards at actual size</title>
+  <meta name="description" content="Free, private web app to print Aadhaar, PAN, Driving Licence, Voter ID and other ID cards at their exact real size on A4 paper. No uploads, no sign-up, works offline." />
   <meta name="theme-color" content="#1f4fd1" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="css/styles.css" />
-  <style id="page-style"></style>
+  <link rel="stylesheet" href="css/landing.css" />
+  <script src="js/landing.js" defer></script>
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <div class="brand">
-        <img src="icons/icon.svg" alt="" width="32" height="32" />
-        <div>
-          <h1>ID Print</h1>
-          <p>Print ID cards at their real size</p>
+  <header class="nav">
+    <a class="logo" href="./"><img src="icons/icon.svg" alt="" width="30" height="30" /> ID Print</a>
+    <nav>
+      <a href="#privacy">Privacy</a>
+      <a href="#features">Features</a>
+      <a href="#ids">Supported IDs</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn primary small" href="app.html">Open app</a>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-text">
+        <span class="pill">🔒 100% on-device · No uploads · Free</span>
+        <h1>Print any ID card at its <em>real size</em>.</h1>
+        <p class="lead">Take a photo of your Aadhaar, PAN, Driving Licence or Voter ID. ID Print straightens it, resizes it to the exact card size, and places it on A4 paper ready to print. The rest of the sheet stays blank.</p>
+        <div class="cta">
+          <a class="btn primary" href="app.html">Start printing →</a>
+          <button id="install-btn" class="btn" hidden>Install app</button>
+        </div>
+        <p class="fine">Works in any modern browser on phone or computer. No sign-up.</p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="photo">
+          <div class="photo-card"><i class="c-band"></i><i class="c-pic"></i><i class="c-l1"></i><i class="c-l2"></i><i class="c-l3"></i></div>
+          <span class="tag">1920 × 1080 photo</span>
+        </div>
+        <div class="arrow">➜</div>
+        <div class="sheet">
+          <div class="sheet-card"><i class="c-band"></i><i class="c-pic"></i><i class="c-l1"></i><i class="c-l2"></i><i class="c-l3"></i></div>
+          <div class="sheet-card back"><i class="c-qr"></i><i class="c-l1"></i><i class="c-l2"></i></div>
+          <span class="dim dim-w">85.6 mm</span>
+          <span class="dim dim-h">54 mm</span>
+          <span class="tag">A4 · actual size</span>
         </div>
       </div>
-      <div class="top-actions">
-        <button id="install-btn" class="btn ghost" hidden>Install app</button>
-        <button id="help-btn" class="btn ghost" aria-label="Help">?</button>
+    </section>
+
+    <!-- PRIVACY -->
+    <section id="privacy" class="privacy">
+      <div class="wrap">
+        <h2>Your ID never leaves your phone</h2>
+        <p class="section-lead">ID cards hold some of your most sensitive information. So ID Print has <b>no server, no database and no accounts</b>. All the work happens inside your browser, on your own device.</p>
+        <div class="grid3">
+          <article class="card">
+            <div class="ico">🚫</div>
+            <h3>No backend at all</h3>
+            <p>ID Print is a set of static files. There is no server that could receive, store or leak your images, because none exists.</p>
+          </article>
+          <article class="card">
+            <div class="ico">📵</div>
+            <h3>Nothing is uploaded</h3>
+            <p>Cropping, straightening, resizing and PDF creation all run on your device. Your photos are never sent anywhere.</p>
+          </article>
+          <article class="card">
+            <div class="ico">🛡️</div>
+            <h3>Enforced by your browser</h3>
+            <p>A strict Content-Security-Policy tells the browser to block connections to any other server. Even a bug couldn't send your data away.</p>
+          </article>
+          <article class="card">
+            <div class="ico">🧹</div>
+            <h3>Nothing is kept</h3>
+            <p>Images exist only in memory while the app is open. Close the tab and they're gone. Only layout preferences such as paper size are saved.</p>
+          </article>
+          <article class="card">
+            <div class="ico">👤</div>
+            <h3>No sign-up, no tracking</h3>
+            <p>No login, no email, no analytics, no ads and no third-party scripts.</p>
+          </article>
+          <article class="card">
+            <div class="ico">✈️</div>
+            <h3>Works offline</h3>
+            <p>Install it once and it works in airplane mode. Turn off your internet and try it yourself.</p>
+          </article>
+        </div>
       </div>
-    </header>
+    </section>
 
-    <main class="layout">
-      <section class="panel controls" aria-label="Settings">
-        <div class="section">
-          <div class="section-head">
-            <h2>1. Your IDs</h2>
-          </div>
-          <div id="items"></div>
-          <button id="add-item" class="btn wide">+ Add another ID</button>
+    <!-- HOW -->
+    <section class="how wrap">
+      <h2>Three steps. About a minute.</h2>
+      <ol class="steps">
+        <li>
+          <span class="num">1</span>
+          <h3>Pick your ID</h3>
+          <p>Choose Aadhaar, PAN, Driving Licence or another preset, or type any custom size in mm, cm or inches.</p>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <h3>Add a photo</h3>
+          <p>Snap or upload the front (and back). Drag the four corners onto the card, and tilted photos are straightened automatically.</p>
+        </li>
+        <li>
+          <span class="num">3</span>
+          <h3>Print or save PDF</h3>
+          <p>Print directly at 100% scale, or download an exact-size PDF to print at a shop or send to someone.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="features">
+      <div class="wrap">
+        <h2>Everything you need for a perfect copy</h2>
+        <div class="grid3">
+          <div class="feat"><b>📏 Exact physical size</b><p>Any resolution in, true millimetres out. A 1920 × 1080 photo of a PAN card prints at exactly 85.6 × 54 mm.</p></div>
+          <div class="feat"><b>📐 Perspective correction</b><p>Photo taken at an angle? Place the four corners and the card is flattened into a perfect rectangle. A magnifier helps you place corners precisely.</p></div>
+          <div class="feat"><b>✨ Enhance</b><p>Adjust brightness, contrast and sharpness, or switch to black &amp; white for a clean, photocopy-style print.</p></div>
+          <div class="feat"><b>🔁 Front &amp; back</b><p>Put the back beside or below the front, the way offices usually ask for ID copies.</p></div>
+          <div class="feat"><b>🗂️ Many IDs, one sheet</b><p>Mix Aadhaar, PAN and DL on the same A4 page, with as many copies as you like. Extra pages are added automatically.</p></div>
+          <div class="feat"><b>📄 Any paper</b><p>A4, Letter, Legal, A5, A3, 4×6 photo paper or a custom size, portrait or landscape, with adjustable margins and spacing.</p></div>
+          <div class="feat"><b>✂️ Cutting guides</b><p>Optional dashed outlines and rounded card corners make cutting the copies out easy.</p></div>
+          <div class="feat"><b>🖨️ Printer calibration</b><p>Printer prints a little too big or too small? Print a test page, measure it with a ruler, and the app corrects for it.</p></div>
+          <div class="feat"><b>💾 PDF, PNG &amp; share</b><p>Download an exact-size PDF or a high-resolution PNG (up to 600 DPI), or share straight to WhatsApp or email from your phone.</p></div>
+          <div class="feat"><b>⚠️ Quality check</b><p>Shows the effective print resolution and warns you when a photo is too blurry to print well.</p></div>
+          <div class="feat"><b>📲 Installable</b><p>Add it to your home screen and it opens like a regular app, with no app store needed.</p></div>
+          <div class="feat"><b>💸 Free</b><p>No watermarks, no limits, no premium tier.</p></div>
         </div>
-
-        <div class="section">
-          <h2>2. Paper &amp; layout</h2>
-          <div class="grid2">
-            <label>Paper
-              <select id="paper"></select>
-            </label>
-            <label>Orientation
-              <select id="orient">
-                <option value="portrait">Portrait</option>
-                <option value="landscape">Landscape</option>
-              </select>
-            </label>
-          </div>
-          <div id="custom-paper" class="grid2" hidden>
-            <label>Paper width (mm)<input id="paper-w" type="number" min="20" max="1000" step="0.1" /></label>
-            <label>Paper height (mm)<input id="paper-h" type="number" min="20" max="1000" step="0.1" /></label>
-          </div>
-          <div class="grid2">
-            <label>Page margin (mm)<input id="margin" type="number" min="0" max="100" step="0.5" /></label>
-            <label>Gap between cards (mm)<input id="gap" type="number" min="0" max="100" step="0.5" /></label>
-          </div>
-          <label>Position on page
-            <select id="align">
-              <option value="top-left">Top-left (saves paper)</option>
-              <option value="top-center">Top-centre</option>
-              <option value="center">Centre of page</option>
-            </select>
-          </label>
-          <div class="checks">
-            <label class="check"><input type="checkbox" id="cutlines" /> Dashed cutting guides</label>
-            <label class="check"><input type="checkbox" id="rounded" /> Rounded card corners</label>
-          </div>
-          <details class="advanced">
-            <summary>Printer calibration &amp; export quality</summary>
-            <p class="hint">If your printer prints slightly bigger or smaller, print the test page, measure the 100&nbsp;mm lines with a ruler and enter what you measured. This only affects the <b>Print</b> button – PDF/PNG downloads are always exact.</p>
-            <div class="grid2">
-              <label>Horizontal scale (%)<input id="calib-x" type="number" min="80" max="120" step="0.1" /></label>
-              <label>Vertical scale (%)<input id="calib-y" type="number" min="80" max="120" step="0.1" /></label>
-            </div>
-            <div class="grid2">
-              <label>Measured horizontal line (mm)<input id="meas-x" type="number" min="50" max="150" step="0.5" placeholder="e.g. 98.5" /></label>
-              <label>Measured vertical line (mm)<input id="meas-y" type="number" min="50" max="150" step="0.5" placeholder="e.g. 101" /></label>
-            </div>
-            <div class="row">
-              <button id="calib-print" class="btn">Print test page</button>
-              <button id="calib-apply" class="btn">Apply measurements</button>
-              <button id="calib-reset" class="btn ghost">Reset to 100%</button>
-            </div>
-            <label>PDF / PNG resolution
-              <select id="dpi">
-                <option value="300">300 DPI (recommended)</option>
-                <option value="450">450 DPI</option>
-                <option value="600">600 DPI (large files)</option>
-              </select>
-            </label>
-          </details>
-        </div>
-      </section>
-
-      <section class="panel preview-panel" aria-label="Preview">
-        <div class="preview-head">
-          <h2>3. Preview</h2>
-          <span id="page-count" class="muted"></span>
-        </div>
-        <div id="warnings"></div>
-        <div id="preview" class="preview"></div>
-        <div class="actions">
-          <button id="print-btn" class="btn primary">🖨️ Print</button>
-          <button id="pdf-btn" class="btn">Download PDF</button>
-          <button id="png-btn" class="btn">Download PNG</button>
-          <button id="share-btn" class="btn" hidden>Share PDF</button>
-        </div>
-        <p class="tip">In the print dialog choose <b>Scale: 100% / Actual size</b> (not “Fit to page”) and <b>Margins: None</b> so the cards come out at their real size.</p>
-      </section>
-    </main>
-
-    <footer class="foot">
-      <span>🔒 Everything happens on your device. Images are never uploaded.</span>
-    </footer>
-  </div>
-
-  <!-- Crop / perspective editor -->
-  <dialog id="cropper" class="cropper">
-    <div class="crop-wrap">
-      <header class="crop-head">
-        <h3 id="crop-title">Edit image</h3>
-        <p class="hint">Drag the 4 corners onto the corners of the card (orange edge = top). Drag inside to move. Adjust brightness, contrast and sharpness on the side.</p>
-      </header>
-      <div class="crop-body">
-        <div class="crop-stage"><canvas id="crop-canvas"></canvas></div>
-        <aside class="crop-side">
-          <div class="crop-preview-box">
-            <span class="muted">Result</span>
-            <canvas id="crop-preview"></canvas>
-          </div>
-          <div class="row">
-            <button id="crop-rot-l" class="btn" title="Rotate left">⟲ Rotate</button>
-            <button id="crop-rot-r" class="btn" title="Rotate right">⟳ Rotate</button>
-          </div>
-          <div class="row">
-            <button id="crop-fit" class="btn">Card-shaped box</button>
-            <button id="crop-whole" class="btn">Whole image</button>
-          </div>
-          <label class="check"><input type="checkbox" id="crop-rect" /> Keep rectangular (lock shape)</label>
-          <label><span class="lab">Brightness <output for="crop-brightness"></output></span><input id="crop-brightness" type="range" min="-60" max="60" value="0" /></label>
-          <label><span class="lab">Contrast <output for="crop-contrast"></output></span><input id="crop-contrast" type="range" min="-60" max="60" value="0" /></label>
-          <label><span class="lab">Sharpness <output for="crop-sharpness"></output></span><input id="crop-sharpness" type="range" min="0" max="100" value="0" /></label>
-          <label class="check"><input type="checkbox" id="crop-gray" /> Black &amp; white</label>
-          <button id="crop-reset-adj" class="btn ghost small">Reset adjustments</button>
-        </aside>
       </div>
-      <footer class="crop-foot">
-        <button id="crop-cancel" class="btn ghost">Cancel</button>
-        <button id="crop-ok" class="btn primary">Done</button>
-      </footer>
-    </div>
-  </dialog>
+    </section>
 
-  <dialog id="help" class="help">
-    <h3>How to use</h3>
-    <ol>
-      <li>Pick the ID type (e.g. <b>PAN card</b>) or choose <b>Custom size</b> and type the dimensions.</li>
-      <li>Upload a photo or scan of the front (and back, if needed). Any resolution works – the image is resized to the card's real size.</li>
-      <li>Drag the corners onto the card's edges and adjust brightness, contrast and sharpness. Tap the image or “Edit” to change it later.</li>
-      <li>Choose the paper (A4 by default) and how many copies you want.</li>
-      <li>Press <b>Print</b>, and set scale to <b>100% / Actual size</b>. Or download a PDF to print elsewhere.</li>
-    </ol>
-    <p class="hint">Tip: you can also paste an image (Ctrl/⌘+V) or drag-and-drop files onto a card slot.</p>
-    <p class="hint">Card sizes follow ISO/IEC 7810 – Aadhaar PVC, PAN, smart-card DL, EPIC and RC are all ID-1 (85.6 × 54 mm).</p>
-    <div class="row end"><button class="btn primary" id="help-close">Got it</button></div>
-  </dialog>
+    <!-- IDS -->
+    <section id="ids" class="ids wrap">
+      <h2>Supported IDs &amp; sizes</h2>
+      <p class="section-lead">Card sizes follow the ISO/IEC 7810 standard. Don't see yours? Use <b>Custom size</b> and enter the width and height.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Document</th><th>Size (mm)</th></tr></thead>
+          <tbody>
+            <tr><td>Aadhaar card (PVC)</td><td>85.6 × 54</td></tr>
+            <tr><td>PAN card</td><td>85.6 × 54</td></tr>
+            <tr><td>Driving Licence (smart card)</td><td>85.6 × 54</td></tr>
+            <tr><td>Voter ID / EPIC (PVC)</td><td>85.6 × 54</td></tr>
+            <tr><td>Vehicle RC (smart card)</td><td>85.6 × 54</td></tr>
+            <tr><td>Ayushman Bharat (PM-JAY), ABHA, e-Shram, UDID</td><td>85.6 × 54</td></tr>
+            <tr><td>Old Driving Licence / ID-2 card</td><td>105 × 74</td></tr>
+            <tr><td>Passport data page</td><td>125 × 88</td></tr>
+            <tr><td>Passport open spread</td><td>125 × 176</td></tr>
+            <tr><td>Passport photo (India)</td><td>35 × 45</td></tr>
+            <tr><td>Visa photo (2 × 2 in)</td><td>50.8 × 50.8</td></tr>
+            <tr><td>Stamp-size photo</td><td>20 × 25</td></tr>
+            <tr><td>Debit / credit, student &amp; employee ID</td><td>85.6 × 54</td></tr>
+            <tr><td>Business / visiting card</td><td>88.9 × 50.8</td></tr>
+            <tr><td><b>Custom</b></td><td>Any size in mm, cm or inches</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-  <div id="print-root" aria-hidden="true"></div>
-  <div id="toast" role="status" aria-live="polite"></div>
+    <!-- FAQ -->
+    <section id="faq" class="faq">
+      <div class="wrap narrow">
+        <h2>Questions</h2>
+        <details open>
+          <summary>Is it really safe to use with my Aadhaar or PAN?</summary>
+          <p>Yes. The app is only static files with no server behind them, so there is nowhere for your images to go. Everything happens on your device, and the browser itself blocks connections to other servers. You can switch off Wi-Fi and mobile data after the page loads and it still works.</p>
+        </details>
+        <details>
+          <summary>Why did my print come out smaller than the real card?</summary>
+          <p>The print dialog was probably set to “Fit to page”. Choose <b>Scale: 100%</b> (or “Actual size”) and <b>Margins: None</b>. If it's still a little off, use the printer calibration in the app's settings.</p>
+        </details>
+        <details>
+          <summary>Can I print at a shop instead of at home?</summary>
+          <p>Yes. Download the PDF and print it at 100% / actual size, or share it from your phone. The PDF always has exact dimensions.</p>
+        </details>
+        <details>
+          <summary>My photo is blurry or taken at an angle. Will it work?</summary>
+          <p>Angled photos are fine, because the corner tool straightens them. For best results, photograph the card on a dark, plain surface in good light and fill most of the frame. The app shows each image's effective resolution and warns you if it's too low.</p>
+        </details>
+        <details>
+          <summary>Do I need to install anything?</summary>
+          <p>No. It runs in the browser. You can optionally “install” it to your home screen for quick, offline access.</p>
+        </details>
+        <details>
+          <summary>Is a printed copy a valid ID?</summary>
+          <p>A print from ID Print is a photocopy of your card, for forms and offices that ask for a copy. It doesn't replace the original card issued by the government.</p>
+        </details>
+      </div>
+    </section>
 
-  <script type="module" src="js/app.js"></script>
+    <section class="final">
+      <h2>Ready to print?</h2>
+      <p>Free, private and works offline.</p>
+      <a class="btn primary big" href="app.html">Open ID Print →</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>ID Print is an independent tool and is not affiliated with UIDAI, the Income Tax Department or any government body.</p>
+    <p>🔒 No servers · No uploads · No tracking</p>
+  </footer>
 </body>
 </html>
