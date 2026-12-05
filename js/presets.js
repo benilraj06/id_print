@@ -25,9 +25,9 @@ export const PRESET_GROUPS = [
   {
     label: 'Photos',
     presets: [
-      { id: 'photo-in', name: 'Passport photo – India (35 × 45 mm)', w: 35, h: 45, radius: 0, back: false },
-      { id: 'photo-2in', name: 'Visa photo 2 × 2 in (51 × 51 mm)', w: 50.8, h: 50.8, radius: 0, back: false },
-      { id: 'photo-stamp', name: 'Stamp size photo (20 × 25 mm)', w: 20, h: 25, radius: 0, back: false },
+      { id: 'photo-in', photo: true, name: 'Passport photo – India (35 × 45 mm)', w: 35, h: 45, radius: 0, back: false },
+      { id: 'photo-2in', photo: true, name: 'Visa photo 2 × 2 in (51 × 51 mm)', w: 50.8, h: 50.8, radius: 0, back: false },
+      { id: 'photo-stamp', photo: true, name: 'Stamp size photo (20 × 25 mm)', w: 20, h: 25, radius: 0, back: false },
     ],
   },
   {
@@ -55,7 +55,12 @@ export const PAPERS = {
   legal: { name: 'Legal (8.5 × 14 in)', w: 215.9, h: 355.6 },
   a5: { name: 'A5 (148 × 210 mm)', w: 148, h: 210 },
   a3: { name: 'A3 (297 × 420 mm)', w: 297, h: 420 },
-  photo4x6: { name: '4 × 6 in photo paper', w: 101.6, h: 152.4 },
+  photo3r: { name: 'Photo paper 3R (3.5 × 5 in)', w: 88.9, h: 127 },
+  photo4x6: { name: 'Photo paper 4R (4 × 6 in)', w: 101.6, h: 152.4 },
+  photo5r: { name: 'Photo paper 5R (5 × 7 in)', w: 127, h: 177.8 },
+  photo6r: { name: 'Photo paper 6R (6 × 8 in)', w: 152.4, h: 203.2 },
+  photo8r: { name: 'Photo paper 8R (8 × 10 in)', w: 203.2, h: 254 },
+  a6: { name: 'A6 (105 × 148 mm)', w: 105, h: 148 },
   custom: { name: 'Custom…', w: 210, h: 297 },
 };
 

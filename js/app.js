@@ -41,15 +41,16 @@ function newItem(presetId = 'aadhaar') {
     copies: 1,
     pair: 'h',
     hasBack: p.back,
+    fill: !!p.photo,
     front: null,
     back: null,
   };
 }
 
-function paperSize() {
+function paperSize(orient = state.settings.orient) {
   const s = state.settings;
-  let { w, h } = s.paper === 'custom' ? { w: +s.paperW || 210, h: +s.paperH || 297 } : PAPERS[s.paper];
-  if (s.orient === 'landscape') [w, h] = [h, w];
+  let { w, h } = s.paper === 'custom' || !PAPERS[s.paper] ? { w: +s.paperW || 210, h: +s.paperH || 297 } : PAPERS[s.paper];
+  if (orient === 'landscape') [w, h] = [h, w];
   return { w, h };
 }
 
@@ -221,9 +222,30 @@ function faceSlot(item, side) {
     </div>`;
 }
 
+/** "Fits N" summary for items that fill the page, plus a tip if the other orientation fits more. */
+function fillInfo(item, cur, alt) {
+  if (!item.fill) return '';
+  const n = cur.counts.get(item.uid) || 0;
+  const m = alt.counts.get(item.uid) || 0;
+  const what = item.hasBack ? 'sets' : 'copies';
+  const pages = Math.max(1, item.copies);
+  let html = `<p class="fill-info">▦ <b>${n}</b> ${what} ${pages > 1 ? `on ${pages} pages` : 'fit on the page'}`;
+  if (m > n) {
+    const o = state.settings.orient === 'portrait' ? 'landscape' : 'portrait';
+    html += ` · <button class="linkish" data-act="orient" data-orient="${o}">${o[0].toUpperCase() + o.slice(1)} fits ${m} – switch</button>`;
+  }
+  if ((+state.settings.margin || 0) > 5 || (+state.settings.gap || 0) > 3) {
+    html += ` · <button class="linkish" data-act="tight">Use small margins to fit more</button>`;
+  }
+  return html + '</p>';
+}
+
 function renderItems() {
   const wrap = $('#items');
   wrap.innerHTML = '';
+  const anyFill = state.items.some((i) => i.fill);
+  const cur = anyFill ? currentLayout() : null;
+  const alt = anyFill ? currentLayout(state.settings.orient === 'portrait' ? 'landscape' : 'portrait') : null;
   state.items.forEach((item) => {
     const el = document.createElement('div');
     el.className = 'item';
@@ -251,8 +273,10 @@ function renderItems() {
             <option value="h" ${item.pair === 'h' ? 'selected' : ''}>beside front</option>
             <option value="v" ${item.pair === 'v' ? 'selected' : ''}>below front</option>
           </select></label>` : ''}
-        <label>Copies<input type="number" data-f="copies" min="1" max="100" step="1" value="${item.copies}" /></label>
-      </div>`;
+        <label class="check"><input type="checkbox" data-f="fill" ${item.fill ? 'checked' : ''} /> Fill page (repeat in grid)</label>
+        <label>${item.fill ? 'Pages to fill' : 'Copies'}<input type="number" data-f="copies" min="1" max="100" step="1" value="${item.copies}" /></label>
+      </div>
+      ${fillInfo(item, cur, alt)}`;
     wrap.appendChild(el);
   });
 }
@@ -284,6 +308,7 @@ async function onItemChange(e) {
         resize = item.w !== p.w || item.h !== p.h;
         item.w = p.w; item.h = p.h; item.radius = p.radius;
         item.hasBack = p.back;
+        item.fill = !!p.photo;
       }
       break;
     }
@@ -302,6 +327,7 @@ async function onItemChange(e) {
     case 'hasBack': item.hasBack = t.checked; break;
     case 'pair': item.pair = t.value; break;
     case 'copies': item.copies = Math.min(100, Math.max(1, parseInt(t.value, 10) || 1)); break;
+    case 'fill': item.fill = t.checked; item.copies = 1; break;
   }
   if (resize) await reprocessItem(item);
   renderItems();
@@ -328,6 +354,18 @@ async function onItemClick(e) {
       case 'edit':
         if (!item[side]) return;
         if (!(await editFace(item, side, item[side]))) return;
+        break;
+      case 'orient':
+        state.settings.orient = btn.dataset.orient;
+        saveSettings();
+        $('#orient').value = state.settings.orient;
+        break;
+      case 'tight':
+        state.settings.margin = 4;
+        state.settings.gap = 2;
+        saveSettings();
+        $('#margin').value = 4;
+        $('#gap').value = 2;
         break;
       case 'swap':
         [item.w, item.h] = [item.h, item.w];
@@ -381,9 +419,9 @@ function setupDropAndPaste() {
 
 // ---------------------------------------------------------------- layout & preview
 
-function currentLayout() {
+function currentLayout(orient = state.settings.orient) {
   const s = state.settings;
-  const { w, h } = paperSize();
+  const { w, h } = paperSize(orient);
   const items = state.items.map((it) => ({
     ...it,
     radius: s.rounded ? it.radius : 0,
@@ -639,6 +677,7 @@ function bindSettings() {
       if (k === 'paper' && s.paper === 'custom' && !(s.paperW > 0)) { s.paperW = 210; s.paperH = 297; }
       saveSettings();
       sync();
+      renderItems();
       renderPreview();
     });
   }

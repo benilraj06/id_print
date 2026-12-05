@@ -94,6 +94,9 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .item-opts { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: end; margin-top: 10px; }
 .item-opts label:not(.check) { width: 130px; }
 .item-opts label.check { margin-bottom: 18px; }
+.fill-info { margin: 0; font-size: .82rem; color: var(--muted); }
+.fill-info b { color: var(--ink); }
+.linkish { font: inherit; background: none; border: none; padding: 0; color: var(--brand); text-decoration: underline; cursor: pointer; }
 
 .slots { display: grid; gap: 10px; }
 .slots.two { grid-template-columns: 1fr 1fr; }

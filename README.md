@@ -10,7 +10,8 @@ Photos and scans of any resolution work. The app resizes the image to the card's
 - **Custom size:** type any width × height in mm, cm or inches.
 - **Crop and straighten:** drag the 4 corners onto the card. Photos taken at an angle are straightened, and a magnifier helps you place corners exactly. You can rotate the image and adjust brightness, contrast or switch to black & white.
 - **Front and back:** print the back beside or below the front, with any number of copies. You can mix several IDs on one sheet, and extra pages are added when needed.
-- **Paper:** A4, Letter, Legal, A5, A3, 4×6 photo paper or a custom size, in portrait or landscape. Set the margin, the gap between cards and the position (top-left, top-centre or centre). Dashed cutting guides and rounded card corners are optional.
+- **Photo sheets:** "Fill page" repeats a photo in a grid to use the whole sheet of photo paper. The app shows how many fit, and suggests a better orientation or smaller margins when more would fit.
+- **Paper:** A4, Letter, Legal, A5, A6, A3, photo paper (3R, 4R, 5R, 6R, 8R) or a custom size, in portrait or landscape. Set the margin, the gap between cards and the position (top-left, top-centre or centre). Dashed cutting guides and rounded card corners are optional.
 - **Output:** print directly, or download an exact-size **PDF** or **PNG** (300–600 DPI). On phones you can also share the PDF.
 - **Printer calibration:** print a test page, measure the 100 mm lines and enter what you measured. The app then corrects printers that print slightly too big or too small.
 - Shows a warning when an image's resolution is too low for a sharp print.
