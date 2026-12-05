@@ -562,7 +562,7 @@ function calibrationSheets() {
   sheet.className = 'sheet calib';
   sheet.style.width = `${paper.w}mm`;
   sheet.style.height = `${paper.h - 0.2}mm`;
-  let html = `<div class="calib-title" style="left:20mm;top:12mm">ID Print – calibration test page. Print at 100% / Actual size, then measure the lines.</div>`;
+  let html = `<div class="calib-title" style="left:20mm;top:12mm">PrintMyId – calibration test page. Print at 100% / Actual size, then measure the lines.</div>`;
   html += `<div class="calib-h" style="left:20mm;top:30mm;width:${100 * sx}mm"></div>`;
   for (let i = 0; i <= 10; i++) html += `<div class="tick-v" style="left:${20 + i * 10 * sx}mm;top:${i % 5 ? 27 : 25}mm;height:${i % 5 ? 3 : 5}mm"></div><div class="tick-lab" style="left:${18 + i * 10 * sx}mm;top:22mm">${i * 10}</div>`;
   html += `<div class="calib-label" style="left:20mm;top:33mm">Horizontal: should be exactly 100 mm</div>`;
@@ -659,7 +659,7 @@ async function makePdfBlob() {
 
 function fileBase() {
   const names = [...new Set(state.items.map((i) => (PRESETS[i.preset]?.id || 'custom')))];
-  return `id-print-${names.join('-')}`;
+  return `printmyid-${names.join('-')}`;
 }
 
 function download(blob, name) {
@@ -805,7 +805,7 @@ function init() {
     shareBtn.hidden = false;
     shareBtn.addEventListener('click', (e) => hasImages() && withBusy(e.currentTarget, async () => {
       const file = new File([await makePdfBlob()], `${fileBase()}.pdf`, { type: 'application/pdf' });
-      try { await navigator.share({ files: [file], title: 'ID print' }); } catch (err) {
+      try { await navigator.share({ files: [file], title: 'PrintMyId' }); } catch (err) {
         if (err.name !== 'AbortError') throw err;
       }
     }));

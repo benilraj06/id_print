@@ -1,4 +1,4 @@
-# ID Print
+# PrintMyId
 
 An installable, offline web app (PWA) that prints Indian government IDs and other cards at **their real size**. For example, a PAN card comes out at 85.6 × 54 mm on A4 paper, and the rest of the sheet stays blank.
 

@@ -1,6 +1,6 @@
 {
-  "name": "ID Print – print ID cards at actual size",
-  "short_name": "ID Print",
+  "name": "PrintMyId – print ID cards at actual size",
+  "short_name": "PrintMyId",
   "description": "Print Aadhaar, PAN, Driving Licence, Voter ID and other ID cards at their real size on A4 or any paper.",
   "start_url": "./app.html",
   "scope": "./",
