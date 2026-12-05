@@ -1,11 +1,11 @@
 import { PRESET_GROUPS, PRESETS, CUSTOM_ID, PAPERS, UNITS } from './presets.js';
 import { layoutPages } from './layout.js';
-import { warp } from './warp.js';
-import { openCropper, rotateCanvas, scaledCanvas, defaultQuad } from './cropper.js';
+import { warp, sharpen } from './warp.js';
+import { openCropper, rotateCanvas, scaledCanvas, defaultQuad, releaseCanvas } from './cropper.js';
 import { buildPdf } from './pdf.js';
 
 const $ = (s, el = document) => el.querySelector(s);
-const MAX_SOURCE_DIM = 4000; // downscale huge camera photos to keep memory sane
+const MAX_SOURCE_DIM = 3200; // downscale huge camera photos to keep memory sane
 const OUTPUT_DPI = 400; // resolution of the processed card image
 const PX_PER_MM_CSS = 96 / 25.4;
 
@@ -103,13 +103,17 @@ async function processFace(item, face) {
     quad = q.map(([x, y]) => [x * sc.k, y * sc.k]);
   }
   const data = src.getContext('2d').getImageData(0, 0, src.width, src.height);
+  if (src !== rotated) releaseCanvas(src);
+  if (rotated !== face.source) releaseCanvas(rotated);
   const out = warp(data, quad, outW, outH, face.adj);
+  sharpen(out, face.adj?.sharpness, 2);
   const c = document.createElement('canvas');
   c.width = outW;
   c.height = outH;
   c.getContext('2d').putImageData(out, 0, 0);
   const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.95));
   if (face.url) URL.revokeObjectURL(face.url);
+  if (face.bitmap && face.bitmap !== c) releaseCanvas(face.bitmap);
   face.url = URL.createObjectURL(blob);
   face.bitmap = c;
 }
@@ -119,7 +123,8 @@ async function setFaceFromFile(item, side, file) {
     const { canvas, scale } = await loadImageFile(file);
     const face = { source: canvas, scale, name: file.name || 'pasted image', rotation: 0, quad: null, adj: {} };
     const ok = await editFace(item, side, face, true);
-    if (!ok) return;
+    if (!ok) return freeFace(face);
+    freeFace(item[side]);
     item[side] = face;
     renderItems();
     renderPreview();
@@ -128,15 +133,32 @@ async function setFaceFromFile(item, side, file) {
   }
 }
 
+function freeFace(face) {
+  if (!face) return;
+  if (face.url) URL.revokeObjectURL(face.url);
+  releaseCanvas(face.bitmap);
+  releaseCanvas(face.source);
+  face.url = null;
+  face.bitmap = null;
+}
+
 async function editFace(item, side, face, isNew = false) {
-  const res = await openCropper({
+  let res;
+  try {
+    res = await openCropper({
     source: face.source,
     rotation: face.rotation,
     quad: face.quad,
     adj: face.adj,
     aspect: item.w / item.h,
-    title: `${item.label} – ${side === 'front' ? 'front' : 'back'}`,
-  });
+      title: `${item.label} – ${side === 'front' ? 'front' : 'back'}`,
+    });
+  } catch (e) {
+    const dlg = document.querySelector('#cropper');
+    if (dlg.open) dlg.close();
+    toast('Could not open the editor: ' + (e.message || e) + '. Try a smaller image or reload the page.');
+    return false;
+  }
   if (!res) return false;
   Object.assign(face, res);
   try {
@@ -186,11 +208,11 @@ function faceSlot(item, side) {
   }
   const low = f.dpi < 150;
   return `<div class="slot filled" data-side="${side}">
-      <img src="${f.url}" alt="${label}" style="aspect-ratio:${ratio}" />
+      <img src="${f.url}" alt="${label} – tap to edit" title="Tap to edit" data-act="edit" data-side="${side}" style="aspect-ratio:${ratio}" />
       <div class="slot-bar">
         <span class="slot-name">${label}${f.dpi ? ` · <span class="${low ? 'warn' : 'ok'}" title="Effective print resolution">${f.dpi} DPI</span>` : ''}</span>
         <span class="slot-btns">
-          <button class="btn small" data-act="edit" data-side="${side}">Crop</button>
+          <button class="btn small" data-act="edit" data-side="${side}">✎ Edit</button>
           <label class="btn small">Replace<input type="file" accept="image/*" data-act="file" data-side="${side}" hidden /></label>
           <button class="btn small ghost" data-act="clear" data-side="${side}" aria-label="Remove image">✕</button>
         </span>
@@ -292,26 +314,33 @@ async function onItemClick(e) {
   const item = itemFromEvent(e);
   if (!item) return;
   const side = btn.dataset.side;
-  switch (btn.dataset.act) {
-    case 'remove':
-      state.items = state.items.filter((i) => i !== item);
-      break;
-    case 'clear':
-      if (item[side]?.url) URL.revokeObjectURL(item[side].url);
-      item[side] = null;
-      break;
-    case 'edit':
-      if (!(await editFace(item, side, item[side]))) return;
-      break;
-    case 'swap':
-      [item.w, item.h] = [item.h, item.w];
-      // the card's shape changed, so start from a fresh crop
-      for (const s of ['front', 'back']) if (item[s]) item[s].quad = null;
-      if (item.front || item.back) toast('Card turned. Use “Crop” to re-adjust the image if needed.');
-      await reprocessItem(item);
-      break;
-    default:
-      return;
+  try {
+    switch (btn.dataset.act) {
+      case 'remove':
+        freeFace(item.front);
+        freeFace(item.back);
+        state.items = state.items.filter((i) => i !== item);
+        break;
+      case 'clear':
+        freeFace(item[side]);
+        item[side] = null;
+        break;
+      case 'edit':
+        if (!item[side]) return;
+        if (!(await editFace(item, side, item[side]))) return;
+        break;
+      case 'swap':
+        [item.w, item.h] = [item.h, item.w];
+        // the card's shape changed, so start from a fresh crop
+        for (const s of ['front', 'back']) if (item[s]) item[s].quad = null;
+        if (item.front || item.back) toast('Card turned. Use “Edit” to re-adjust the image if needed.');
+        await reprocessItem(item);
+        break;
+      default:
+        return;
+    }
+  } catch (err) {
+    toast(err.message || String(err));
   }
   renderItems();
   renderPreview();

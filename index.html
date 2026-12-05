@@ -123,11 +123,11 @@
   <dialog id="cropper" class="cropper">
     <div class="crop-wrap">
       <header class="crop-head">
-        <h3 id="crop-title">Adjust crop</h3>
-        <p class="hint">Drag the 4 corners onto the corners of the card (orange edge = top). Drag inside to move.</p>
+        <h3 id="crop-title">Edit image</h3>
+        <p class="hint">Drag the 4 corners onto the corners of the card (orange edge = top). Drag inside to move. Adjust brightness, contrast and sharpness on the side.</p>
       </header>
       <div class="crop-body">
-        <canvas id="crop-canvas"></canvas>
+        <div class="crop-stage"><canvas id="crop-canvas"></canvas></div>
         <aside class="crop-side">
           <div class="crop-preview-box">
             <span class="muted">Result</span>
@@ -142,8 +142,9 @@
             <button id="crop-whole" class="btn">Whole image</button>
           </div>
           <label class="check"><input type="checkbox" id="crop-rect" /> Keep rectangular (lock shape)</label>
-          <label>Brightness<input id="crop-brightness" type="range" min="-60" max="60" value="0" /></label>
-          <label>Contrast<input id="crop-contrast" type="range" min="-60" max="60" value="0" /></label>
+          <label><span class="lab">Brightness <output for="crop-brightness"></output></span><input id="crop-brightness" type="range" min="-60" max="60" value="0" /></label>
+          <label><span class="lab">Contrast <output for="crop-contrast"></output></span><input id="crop-contrast" type="range" min="-60" max="60" value="0" /></label>
+          <label><span class="lab">Sharpness <output for="crop-sharpness"></output></span><input id="crop-sharpness" type="range" min="0" max="100" value="0" /></label>
           <label class="check"><input type="checkbox" id="crop-gray" /> Black &amp; white</label>
           <button id="crop-reset-adj" class="btn ghost small">Reset adjustments</button>
         </aside>
@@ -160,7 +161,7 @@
     <ol>
       <li>Pick the ID type (e.g. <b>PAN card</b>) or choose <b>Custom size</b> and type the dimensions.</li>
       <li>Upload a photo or scan of the front (and back, if needed). Any resolution works – the image is resized to the card's real size.</li>
-      <li>Drag the corners onto the card's edges. Tilted photos are straightened automatically.</li>
+      <li>Drag the corners onto the card's edges and adjust brightness, contrast and sharpness. Tap the image or “Edit” to change it later.</li>
       <li>Choose the paper (A4 by default) and how many copies you want.</li>
       <li>Press <b>Print</b>, and set scale to <b>100% / Actual size</b>. Or download a PDF to print elsewhere.</li>
     </ol>

@@ -109,3 +109,49 @@ export function warp(src, quad, W, H, adj = {}) {
   }
   return dst;
 }
+
+/**
+ * Unsharp mask: out = img + k * (img - blur(img)). Works in place.
+ * @param {ImageData} img
+ * @param {number} amount  0..100
+ * @param {number} radius  blur radius in px (box blur, run twice ~ gaussian)
+ */
+export function sharpen(img, amount, radius = 2) {
+  if (!amount || amount <= 0) return img;
+  const { width: w, height: h, data: d } = img;
+  const r = Math.max(1, Math.round(radius));
+  const n = w * h;
+  let a = new Float32Array(n * 3);
+  let b = new Float32Array(n * 3);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    a[i * 3] = d[j]; a[i * 3 + 1] = d[j + 1]; a[i * 3 + 2] = d[j + 2];
+  }
+  const orig = a.slice();
+  const norm = 1 / (2 * r + 1);
+  const pass = (src, dst, horizontal) => {
+    const len = horizontal ? w : h;
+    const lines = horizontal ? h : w;
+    for (let l = 0; l < lines; l++) {
+      for (let c = 0; c < 3; c++) {
+        const idx = (p) => (horizontal ? l * w + p : p * w + l) * 3 + c;
+        let sum = 0;
+        for (let k = -r; k <= r; k++) sum += src[idx(Math.min(len - 1, Math.max(0, k)))];
+        for (let p = 0; p < len; p++) {
+          dst[idx(p)] = sum * norm;
+          sum += src[idx(Math.min(len - 1, p + r + 1))] - src[idx(Math.max(0, p - r))];
+        }
+      }
+    }
+  };
+  // two box-blur rounds (horizontal + vertical each) approximate a gaussian
+  pass(a, b, true); pass(b, a, false);
+  pass(a, b, true); pass(b, a, false);
+  const k = (amount / 100) * 2.5;
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    d[j] = orig[i * 3] + k * (orig[i * 3] - a[i * 3]);
+    d[j + 1] = orig[i * 3 + 1] + k * (orig[i * 3 + 1] - a[i * 3 + 1]);
+    d[j + 2] = orig[i * 3 + 2] + k * (orig[i * 3 + 2] - a[i * 3 + 2]);
+  }
+  b = null; a = null;
+  return img;
+}

@@ -1,7 +1,12 @@
 // Full-screen crop / perspective editor. Lets the user drag the four corners
 // of the card in the photo; the result is flattened to the exact card shape.
 
-import { warp } from './warp.js';
+import { warp, sharpen } from './warp.js';
+
+/** Free a canvas' pixel memory right away (important on iOS Safari, which caps total canvas memory). */
+export function releaseCanvas(c) {
+  if (c && c.width) { c.width = 0; c.height = 0; }
+}
 
 export function rotateCanvas(src, rotation) {
   if (!rotation) return src;
@@ -57,6 +62,8 @@ export function openCropper(opts) {
     const bright = $('#crop-brightness');
     const contrast = $('#crop-contrast');
     const gray = $('#crop-gray');
+    const sharp = $('#crop-sharpness');
+    const stage = canvas.parentElement;
     $('#crop-title').textContent = opts.title || 'Adjust crop';
 
     let rotation = opts.rotation || 0;
@@ -67,6 +74,14 @@ export function openCropper(opts) {
     bright.value = opts.adj?.brightness ?? 0;
     contrast.value = opts.adj?.contrast ?? 0;
     gray.checked = !!opts.adj?.gray;
+    sharp.value = opts.adj?.sharpness ?? 0;
+    const showValues = () => {
+      for (const el of [bright, contrast, sharp]) {
+        const out = document.querySelector(`output[for="${el.id}"]`);
+        if (out) out.textContent = (el === sharp || +el.value <= 0 ? '' : '+') + el.value;
+      }
+    };
+    showValues();
     rectToggle.checked = isAxisRect(quad);
 
     let view = { k: 1, ox: 0, oy: 0 };
@@ -80,7 +95,8 @@ export function openCropper(opts) {
     }
 
     function resize() {
-      const r = canvas.getBoundingClientRect();
+      const r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(r.width * dpr);
       canvas.height = Math.round(r.height * dpr);
@@ -181,7 +197,10 @@ export function openCropper(opts) {
       prev.height = PH;
       try {
         const q = quad.map(([x, y]) => [x * small.k, y * small.k]);
-        const out = warp(smallData, q, PW, PH, readAdj());
+        const adj = readAdj();
+        const out = warp(smallData, q, PW, PH, adj);
+        // preview is smaller than the final image, so use a proportionally smaller radius
+        sharpen(out, adj.sharpness, 1);
         pctx.putImageData(out, 0, 0);
       } catch {
         pctx.fillStyle = '#eee';
@@ -190,7 +209,7 @@ export function openCropper(opts) {
     }
 
     function readAdj() {
-      return { brightness: +bright.value, contrast: +contrast.value, gray: gray.checked };
+      return { brightness: +bright.value, contrast: +contrast.value, gray: gray.checked, sharpness: +sharp.value };
     }
 
     function pointerPos(e) {
@@ -278,6 +297,7 @@ export function openCropper(opts) {
       const oldW = rotated.width;
       const oldH = rotated.height;
       rotation = (rotation + delta + 360) % 360;
+      freeWorkCanvases();
       rotated = rotateCanvas(opts.source, rotation);
       small = scaledCanvas(rotated, 1400);
       smallData = small.canvas.getContext('2d').getImageData(0, 0, small.canvas.width, small.canvas.height);
@@ -321,23 +341,45 @@ export function openCropper(opts) {
       [$('#crop-rot-r'), 'click', () => rotate(90)],
       [$('#crop-fit'), 'click', makeRect],
       [$('#crop-whole'), 'click', wholeImage],
-      [bright, 'input', schedule],
-      [contrast, 'input', schedule],
-      [gray, 'change', schedule],
-      [$('#crop-reset-adj'), 'click', () => { bright.value = 0; contrast.value = 0; gray.checked = false; schedule(); }],
+      [bright, 'input', onAdj],
+      [contrast, 'input', onAdj],
+      [sharp, 'input', onAdj],
+      [gray, 'change', onAdj],
+      [$('#crop-reset-adj'), 'click', () => {
+        bright.value = 0; contrast.value = 0; sharp.value = 0; gray.checked = false; onAdj();
+      }],
       [$('#crop-ok'), 'click', () => finish({ rotation, quad, adj: readAdj() })],
       [$('#crop-cancel'), 'click', () => finish(null)],
       [dlg, 'cancel', (e) => { e.preventDefault(); finish(null); }],
     ];
     handlers.forEach(([el, ev, fn]) => el.addEventListener(ev, fn));
 
+    function onAdj() { showValues(); schedule(); }
+
+    function freeWorkCanvases() {
+      if (small.canvas !== rotated) releaseCanvas(small.canvas);
+      if (rotated !== opts.source) releaseCanvas(rotated);
+      smallData = null;
+    }
+
+    const ro = new ResizeObserver(resize);
+
     function finish(result) {
       handlers.forEach(([el, ev, fn]) => el.removeEventListener(ev, fn));
-      dlg.close();
+      ro.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      freeWorkCanvases();
+      if (dlg.open) dlg.close();
       resolve(result);
     }
 
-    dlg.showModal();
+    try {
+      dlg.showModal();
+    } catch {
+      dlg.setAttribute('open', '');
+    }
+    ro.observe(stage);
     requestAnimationFrame(resize);
   });
 }

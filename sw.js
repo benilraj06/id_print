@@ -1,5 +1,5 @@
-// Offline support: cache the app shell, serve it cache-first, refresh in background.
-const CACHE = 'id-print-v1';
+// Offline support: network-first so updates show up immediately, cache as offline fallback.
+const CACHE = 'id-print-v2';
 const ASSETS = [
   './',
   'index.html',
@@ -33,14 +33,16 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
-      const network = fetch(req)
-        .then((res) => {
-          if (res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
-          return res;
-        })
-        .catch(() => cached || caches.match('index.html'));
-      return cached || network;
-    })
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))
+      )
   );
 });
