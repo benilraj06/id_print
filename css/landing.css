@@ -8,6 +8,7 @@
   --brand2: #3f6cf0;
   --accent: #ffb547;
   --radius: 16px;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -139,14 +140,29 @@ details p { color: var(--muted); }
 .foot { text-align: center; color: var(--muted); font-size: .85rem; padding: 26px 20px 40px; border-top: 1px solid var(--line); }
 .foot p { margin: 4px 0; }
 
+/* Dark theme: chosen explicitly, or "system" resolved by js/theme.js */
+html[data-theme="dark"] { --bg: #0d1118; --bg2: #141a24; --ink: #e8ecf4; --muted: #9aa4b6; --line: #252d3b; --brand: #5b85ff; color-scheme: dark; }
+html[data-theme="dark"] .nav { background: rgba(13,17,24,.85); }
+html[data-theme="dark"] .btn { background: #182030; color: var(--ink); }
+html[data-theme="dark"] .btn.primary { background: var(--brand); color: #fff; }
+html[data-theme="dark"] .pill { background: #182446; }
+html[data-theme="dark"] .feat, html[data-theme="dark"] details { background: #111723; }
+html[data-theme="dark"] .hero h1 em { background: linear-gradient(transparent 62%, #5a4316 62%); }
+html[data-theme="dark"] .privacy { background: linear-gradient(180deg, #0a1433, #13235a); }
+/* Fallback before/without JavaScript */
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0d1118; --bg2: #141a24; --ink: #e8ecf4; --muted: #9aa4b6; --line: #252d3b; --brand: #5b85ff; }
-  .nav { background: rgba(13,17,24,.85); }
-  .btn { background: #182030; color: var(--ink); }
-  .btn.primary { background: var(--brand); color: #fff; }
-  .pill { background: #182446; }
-  .feat, details { background: #111723; }
-  .hero h1 em { background: linear-gradient(transparent 62%, #5a4316 62%); }
-  .privacy { background: linear-gradient(180deg, #0a1433, #13235a); }
+  html:not([data-theme]) { --bg: #0d1118; --bg2: #141a24; --ink: #e8ecf4; --muted: #9aa4b6; --line: #252d3b; --brand: #5b85ff; color-scheme: dark; }
+  html:not([data-theme]) .nav { background: rgba(13,17,24,.85); }
+  html:not([data-theme]) .btn { background: #182030; color: var(--ink); }
+  html:not([data-theme]) .btn.primary { background: var(--brand); color: #fff; }
+  html:not([data-theme]) .pill { background: #182446; }
+  html:not([data-theme]) .feat, html:not([data-theme]) details { background: #111723; }
+  html:not([data-theme]) .hero h1 em { background: linear-gradient(transparent 62%, #5a4316 62%); }
+  html:not([data-theme]) .privacy { background: linear-gradient(180deg, #0a1433, #13235a); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+
+/* theme switcher */
+.theme-btn { min-width: 40px; }
+.theme-btn .t-ico { font-size: 1rem; line-height: 1; }
+.theme-btn .t-lab { display: none; }

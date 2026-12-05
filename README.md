@@ -15,6 +15,7 @@ Photos and scans of any resolution work. The app resizes the image to the card's
 - **Output:** print directly, or download an exact-size **PDF** or **PNG** (300–600 DPI). On phones you can also share the PDF.
 - **Printer calibration:** print a test page, measure the 100 mm lines and enter what you measured. The app then corrects printers that print slightly too big or too small.
 - Shows a warning when an image's resolution is too low for a sharp print.
+- **Themes:** System (follows the device), Light or Dark, switched from the header. The choice is remembered.
 - **Private:** there is no backend. Everything runs in the browser and nothing is uploaded. A strict Content-Security-Policy blocks connections to other servers. It works offline once it is installed.
 
 ## Run locally
@@ -47,4 +48,5 @@ In the print dialog, set **Scale: 100% / Actual size** (not "Fit to page") and *
 | `js/cropper.js` | Corner/crop editor |
 | `js/warp.js` | Perspective correction (homography + bilinear sampling) |
 | `js/pdf.js` | Small dependency-free PDF writer |
+| `js/theme.js` | System / light / dark theme switcher |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA files |

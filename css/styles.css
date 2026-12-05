@@ -12,12 +12,11 @@
   --radius: 12px;
   color-scheme: light;
 }
+/* Dark theme: chosen explicitly, or "system" resolved by js/theme.js */
+html[data-theme="dark"] { --bg: #0f131a; --panel: #171c25; --ink: #e8ecf4; --muted: #98a2b3; --line: #2a3140; --brand: #4f7dff; --warn: #fdb022; --warn-bg: #2b2112; --ok: #47cd89; color-scheme: dark; }
+/* Fallback before/without JavaScript */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f131a; --panel: #171c25; --ink: #e8ecf4; --muted: #98a2b3;
-    --line: #2a3140; --brand: #4f7dff; --warn: #fdb022; --warn-bg: #2b2112; --ok: #47cd89;
-    color-scheme: dark;
-  }
+  html:not([data-theme]) { --bg: #0f131a; --panel: #171c25; --ink: #e8ecf4; --muted: #98a2b3; --line: #2a3140; --brand: #4f7dff; --warn: #fdb022; --warn-bg: #2b2112; --ok: #47cd89; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -208,3 +207,8 @@ dialog::backdrop { background: rgba(10, 14, 22, .6); }
   #print-root .sheet:last-child { break-after: auto; page-break-after: auto; }
   .sheet, .card, .card img, .cut { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* theme switcher */
+.theme-btn { min-width: 40px; }
+.theme-btn .t-ico { font-size: 1rem; line-height: 1; }
+@media (max-width: 480px) { .theme-btn .t-lab { display: none; } }
